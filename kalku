@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMORA — Linear Regression Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-lavender: #EDE8FA;
+      --navy: #252B50;
+      --navy-soft: #384172;
+      --dusty-blue: #8798C7;
+      --dusty-blue-dark: #6679B0;
+      --soft-lilac: #DCD5F5;
+      --cloud-white: #FAF9FF;
+      --silver-grey: #E5E6EF;
+      --text-main: #252B50;
+      --text-muted: #5A628A;
+      --success-bg: #E7F7EE;
+      --success-text: #1B6B43;
+      --warn-bg: #FFF5E4;
+      --warn-text: #8A5300;
+      --err-bg: #FDECEC;
+      --err-text: #A61B29;
+      --shadow-sm: 0 4px 16px rgba(37, 43, 80, 0.06);
+      --shadow-md: 0 10px 28px rgba(37, 43, 80, 0.10);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #EDE8FA 0%, #E5E0F7 55%, #EDE8FA 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header & Brand */
+    .topbar {
+      background: var(--navy);
+      color: var(--cloud-white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--cloud-white);
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--dusty-blue);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .logo-badge img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .logo-wordmark {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
+    .brand-titles h1 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      color: var(--cloud-white);
+    }
+
+    .brand-tagline {
+      font-size: 0.82rem;
+      color: var(--soft-lilac);
+      font-style: italic;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(220, 213, 245, 0.25);
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: var(--soft-lilac);
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-btn:hover {
+      background: rgba(135, 152, 199, 0.22);
+      color: var(--cloud-white);
+    }
+
+    .mode-btn.active {
+      background: var(--dusty-blue);
+      color: var(--navy);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Toast / Notification */
+    .toast-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--navy);
+      color: var(--cloud-white);
+      border-left: 5px solid var(--dusty-blue);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .toast-banner.show {
+      display: flex;
+    }
+
+    .toast-banner.success {
+      border-left-color: #38b274;
+    }
+
+    .toast-banner.error {
+      background: #3b1720;
+      border-left-color: #f06470;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide / Mode Panels */
+    .mode-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .mode-panel.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mode-header-card {
+      background: var(--cloud-white);
+      border: 1px solid var(--silver-grey);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-header-card h2 {
+      font-size: 1.2rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-header-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Action Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--dusty-blue);
+      color: var(--navy);
+      border-color: var(--dusty-blue-dark);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy);
+      color: var(--cloud-white);
+      border-color: var(--navy);
+    }
+
+    .btn-secondary {
+      background: var(--soft-lilac);
+      color: var(--navy);
+      border-color: #c8beee;
+    }
+
+    .btn-secondary:hover {
+      background: var(--dusty-blue);
+      color: var(--navy);
+    }
+
+    .btn-outline {
+      background: var(--cloud-white);
+      color: var(--navy);
+      border-color: var(--silver-grey);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--dusty-blue);
+      background: #f2efff;
+    }
+
+    .btn-danger {
+      background: #fff2f3;
+      color: var(--err-text);
+      border-color: #f3c6cc;
+    }
+
+    .btn-danger:hover {
+      background: var(--err-text);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--cloud-white);
+      border: 1px solid var(--silver-grey);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      min-width: 0;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-lilac {
+      background: linear-gradient(180deg, #F6F3FF 0%, var(--cloud-white) 100%);
+      border: 1px solid var(--soft-lilac);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--silver-grey);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Validation Box */
+    .validation-box {
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .validation-box.valid {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #b5e6cb;
+    }
+
+    .validation-box.invalid {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #f4c2c7;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--silver-grey);
+      background: var(--cloud-white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: var(--cloud-white);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--silver-grey);
+      color: var(--text-main);
+    }
+
+    tbody tr:nth-child(even) {
+      background: #F6F4FD;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-input {
+      width: 100%;
+      min-width: 90px;
+      padding: 6px 9px;
+      border: 1px solid #cbd0e6;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--dusty-blue-dark);
+      box-shadow: 0 0 0 3px rgba(135, 152, 199, 0.25);
+    }
+
+    .text-input {
+      width: 100%;
+      min-width: 120px;
+      padding: 6px 9px;
+      border: 1px solid #cbd0e6;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.85rem;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--dusty-blue-dark);
+      box-shadow: 0 0 0 3px rgba(135, 152, 199, 0.25);
+    }
+
+    /* Metric Highlight Boxes */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--soft-lilac);
+      border: 1px solid #c6bce9;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .formula-strip {
+      background: #F4F1FC;
+      border: 1px dashed var(--dusty-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      overflow-x: auto;
+    }
+
+    /* Chart Box */
+    .chart-container {
+      position: relative;
+      height: 360px;
+      width: 100%;
+    }
+
+    /* Interpretation Box */
+    .interp-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .interp-item {
+      background: #F6F4FD;
+      border-left: 4px solid var(--dusty-blue-dark);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.92rem;
+    }
+
+    .interp-item strong {
+      color: var(--navy);
+    }
+
+    /* Rank Badge */
+    .badge-best {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--soft-lilac);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .badge-tie {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #ebd09b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    /* Guide & Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-entry {
+      background: #F6F4FD;
+      border: 1px solid var(--silver-grey);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    /* Developers Section */
+    .dev-section {
+      margin-top: 28px;
+      background: var(--cloud-white);
+      border: 1px solid var(--silver-grey);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dev-section h2 {
+      color: var(--navy);
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .dev-desc {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 960px;
+      margin-bottom: 20px;
+    }
+
+    .dev-card {
+      background: linear-gradient(145deg, var(--soft-lilac) 0%, #EFEBFF 100%);
+      border: 1px solid #c7bdf0;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .dev-card:hover {
+      transform: translateY(-2px);
+      background: var(--dusty-blue);
+      color: var(--navy);
+    }
+
+    .dev-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: var(--cloud-white);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .dev-name {
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.02em;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .grid-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .mode-switch {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .mode-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 10px;
+        font-size: 0.8rem;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-6 {
+        grid-template-columns: 1fr;
+      }
+      .chart-container {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="logo-badge" title="Logo LUMORA">
+          <img
+            src="https://www.magnific.com/idn/foto-vektor-gratis/logo-matematika"
+            alt="Logo Matematika LUMORA"
+            onerror="this.style.display='none';"
+          />
+          <span class="logo-wordmark">LUMORA</span>
+        </div>
+        <div class="brand-titles">
+          <h1>LUMORA — LINEAR REGRESSION LAB</h1>
+          <div class="brand-tagline">"Understand the Numbers, Reveal the Patterns."</div>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Navigasi Mode Kalkulator">
+        <button id="tabMode1" class="mode-btn active" type="button" onclick="switchMode('mode1')">
+          <span>&#931;</span> Mode 1: Regression Analysis
+        </button>
+        <button id="tabMode2" class="mode-btn" type="button" onclick="switchMode('mode2')">
+          <span>&#8776;</span> Mode 2: Equation Comparison
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Notification Banner -->
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+      <span id="toastMessage">Notifikasi siap.</span>
+      <button class="btn btn-sm btn-outline" type="button" onclick="hideToast()">Tutup</button>
+    </div>
+
+    <!-- ==========================================================
+         MODE 1 — REGRESSION ANALYSIS
+    =========================================================== -->
+    <section id="mode1Section" class="mode-panel active">
+      <div class="mode-header-card">
+        <div>
+          <h2>&#128200; Mode 1 — Regression Analysis (Regresi Linear Sederhana)</h2>
+          <p>Input data pasangan \((X, Y)\), hitung otomatis statistik deskriptif, metode OLS, korelasi Pearson, koefisien determinasi, grafik residual, serta interpretasi hasil.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" type="button" onclick="calculateMode1(true)">&#9654; Hitung Regresi</button>
+          <button class="btn btn-secondary" type="button" onclick="addRowMode1()">+ Tambah Baris</button>
+          <button class="btn btn-outline" type="button" onclick="document.getElementById('csvInputMode1').click()">&#128194; Impor CSV</button>
+          <input id="csvInputMode1" type="file" accept=".csv,text/csv" style="display:none" onchange="importCSV(event, 'mode1')" />
+          <button class="btn btn-outline" type="button" onclick="exportCSV('mode1')">&#128190; Ekspor CSV</button>
+          <button class="btn btn-outline" type="button" onclick="exportPDF()">&#128196; Unduh PDF</button>
+          <button class="btn btn-danger" type="button" onclick="resetMode1()">&#8634; Reset Data</button>
+        </div>
+      </div>
+
+      <!-- Data Input & Presets -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>1. Tabel Input Data (Variabel Bebas X &amp; Terikat Y)</span>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Min. 3 pasang &amp; X tidak konstan</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:54px;">No</th>
+                  <th>Variabel X (Bebas)</th>
+                  <th>Variabel Y (Terikat)</th>
+                  <th style="width:86px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody1"></tbody>
+            </table>
+          </div>
+
+          <div id="validationBox1" class="validation-box valid">
+            <span>&#10004;</span>
+            <span id="validationText1">Data valid. Perhitungan diperbarui secara real-time.</span>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--navy);">Contoh Dataset Uji Coba:</div>
+            <div class="preset-row">
+              <button class="btn btn-sm btn-secondary" type="button" onclick="loadPreset1('positive')">Korelasi Positif Kuat</button>
+              <button class="btn btn-sm btn-secondary" type="button" onclick="loadPreset1('negative')">Korelasi Negatif Kuat</button>
+              <button class="btn btn-sm btn-secondary" type="button" onclick="loadPreset1('weak')">Korelasi Lemah</button>
+              <button class="btn btn-sm btn-outline" type="button" onclick="loadPreset1('constX')">Uji X Konstan (Error)</button>
+              <button class="btn btn-sm btn-outline" type="button" onclick="loadPreset1('constY')">Uji Y Konstan (r = 0)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualization Best-Fit Line & Residuals -->
+        <div class="card">
+          <div class="card-title">
+            <span>2. Visualisasi Scatter Plot, Garis Regresi &amp; Residual</span>
+            <span id="chartEqBadge" style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--navy); background:var(--soft-lilac); padding:3px 8px; border-radius:6px;">ŷ = a + bx</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="regressionChart"></canvas>
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+            Garis putus-putus vertikal menghubungkan titik aktual \((x_i, y_i)\) dengan nilai prediksi \(\hat{y}_i\) untuk memperlihatkan residual \(e_i = y_i - \hat{y}_i\).
+          </p>
+        </div>
+      </div>
+
+      <!-- Descriptive Statistics & OLS -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">3. Statistik Deskriptif</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponen Statistik</th>
+                  <th>Notasi</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="descStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-lilac">
+          <div class="card-title">4. Metode Kuadrat Terkecil (Ordinary Least Squares)</div>
+          <div class="formula-strip">
+            $$b = \frac{n\sum XY - (\sum X)(\sum Y)}{n\sum X^2 - (\sum X)^2}, \quad a = \bar{Y} - b\bar{X}, \quad \hat{y} = a + bx$$
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Konstanta (a)</div>
+              <div id="olsAVal" class="kpi-value">0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Gradien / Slope (b)</div>
+              <div id="olsBVal" class="kpi-value">0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Persamaan Regresi</div>
+              <div id="olsEqVal" class="kpi-value">ŷ = 0.00 + 0.00x</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Jumlah Kuadrat Residual (SSE)</div>
+              <div id="olsSseVal" class="kpi-value">0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Residual Detail Table -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">5. Tabel Prediksi \(\hat{y}_i\) dan Residual \((y_i - \hat{y}_i)\) per Data</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>X Aktual</th>
+                <th>Y Aktual</th>
+                <th>Prediksi ŷ</th>
+                <th>Residual (Y − ŷ)</th>
+                <th>Kuadrat Residual (Y − ŷ)²</th>
+              </tr>
+            </thead>
+            <tbody id="residualTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Correlation & Determination -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">6. Analisis Korelasi Pearson (r)</div>
+          <div class="formula-strip">
+            $$r = \frac{n\sum XY - (\sum X)(\sum Y)}{\sqrt{\left[n\sum X^2 - (\sum X)^2\right]\left[n\sum Y^2 - (\sum Y)^2\right]}}$$
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Koefisien Korelasi (r)</div>
+              <div id="corrRVal" class="kpi-value">0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Kategori Kekuatan</div>
+              <div id="corrCatVal" class="kpi-value" style="font-size:0.98rem;">—</div>
+            </div>
+          </div>
+          <p id="corrConclusion" style="font-size:0.9rem; color:var(--text-main);"></p>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+            Catatan: Batas kategori kekuatan korelasi (0,00–0,19 sangat lemah; 0,20–0,39 lemah; 0,40–0,59 sedang; 0,60–0,79 kuat; 0,80–1,00 sangat kuat, berlaku untuk \(|r|\)) merupakan pedoman interpretasi.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">7. Analisis Koefisien Determinasi (R² &amp; KD)</div>
+          <div class="formula-strip">
+            $$R^2 = r^2, \quad \text{KD} = r^2 \times 100\%, \quad \text{Tidak Dijelaskan} = 100\% - \text{KD}$$
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Nilai R² (Desimal)</div>
+              <div id="r2Val" class="kpi-value">0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Koefisien Determinasi (KD)</div>
+              <div id="kdPctVal" class="kpi-value">0.00%</div>
+            </div>
+            <div class="kpi-box" style="grid-column: span 2;">
+              <div class="kpi-label">Persentase Variasi Y Tidak Dijelaskan Model (100% − KD)</div>
+              <div id="unexplainedPctVal" class="kpi-value">100.00%</div>
+            </div>
+          </div>
+          <p id="detExplanation" style="font-size:0.9rem; color:var(--text-main);"></p>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+            Peringatan metodologis: Nilai korelasi maupun koefisien determinasi tidak membuktikan hubungan sebab-akibat secara otomatis tanpa dukungan teori dan desain penelitian.
+          </p>
+        </div>
+      </div>
+
+      <!-- Automated Interpretation -->
+      <div class="card card-lilac" style="margin-bottom:20px;">
+        <div class="card-title">8. Interpretasi Hasil Regresi</div>
+        <ul id="interpretationList" class="interp-list"></ul>
+      </div>
+
+      <!-- Guide & History -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">9. Panduan Singkat Penggunaan Kalkulator</div>
+          <ol style="padding-left:18px; font-size:0.89rem; color:var(--text-main); display:grid; gap:7px;">
+            <li>Masukkan minimal <strong>3 pasang angka</strong> pada kolom <strong>X</strong> dan <strong>Y</strong>, atau klik salah satu contoh dataset / impor file CSV.</li>
+            <li>Perhitungan statistik deskriptif, persamaan \(\hat{y} = a + bx\), grafik, korelasi \(r\), dan determinasi \(R^2\) diperbarui otomatis setiap kali data diubah.</li>
+            <li>Gunakan <strong>Mode 2: Equation Comparison</strong> untuk membandingkan beberapa persamaan kandidat \(\hat{y} = a + bx\) berdasarkan nilai <strong>SSE</strong> terkecil.</li>
+            <li>Simpan sesi ke riwayat analisis, ekspor data ke <strong>CSV</strong>, atau unduh laporan ringkas dalam format <strong>PDF</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>10. Riwayat Analisis Tersimpan (LocalStorage)</span>
+            <button class="btn btn-sm btn-outline" type="button" onclick="saveCurrentToHistory()">+ Simpan Sesi Ini</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MODE 2 — REGRESSION EQUATION COMPARISON
+    =========================================================== -->
+    <section id="mode2Section" class="mode-panel">
+      <div class="mode-header-card">
+        <div>
+          <h2>&#9878; Mode 2 — Regression Equation Comparison (Perbandingan Persamaan)</h2>
+          <p>Uji berbagai persamaan kandidat \(\hat{y} = a + bx\) terhadap dataset pembanding menggunakan kriteria <strong>SSE</strong>, <strong>MSE</strong>, dan <strong>RMSE</strong>.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" type="button" onclick="compareEquations(true)">&#9889; Bandingkan Persamaan</button>
+          <button class="btn btn-secondary" type="button" onclick="addEquationRow()">+ Tambah Persamaan</button>
+          <button class="btn btn-secondary" type="button" onclick="addRowMode2()">+ Tambah Data</button>
+          <button class="btn btn-outline" type="button" onclick="document.getElementById('csvInputMode2').click()">&#128194; Impor CSV</button>
+          <input id="csvInputMode2" type="file" accept=".csv,text/csv" style="display:none" onchange="importCSV(event, 'mode2')" />
+          <button class="btn btn-danger" type="button" onclick="clearMode2Data()">&#128465; Hapus Seluruh Data</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Candidate Equations -->
+        <div class="card">
+          <div class="card-title">
+            <span>1. Daftar Persamaan Kandidat (\(\hat{y} = a + bx\))</span>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Kolom terpisah untuk a dan b</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Label / Nama</th>
+                  <th>Konstanta (a)</th>
+                  <th>Gradien (b)</th>
+                  <th>Persamaan</th>
+                  <th style="width:74px;">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="eqTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Comparison Dataset -->
+        <div class="card">
+          <div class="card-title">
+            <span>2. Tabel Data Pembanding (X &amp; Y)</span>
+            <button class="btn btn-sm btn-outline" type="button" onclick="syncFromMode1()">Salin Data dari Mode 1</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:54px;">No</th>
+                  <th>Variabel X</th>
+                  <th>Variabel Y</th>
+                  <th style="width:74px;">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody2"></tbody>
+            </table>
+          </div>
+          <div id="validationBox2" class="validation-box valid">
+            <span>&#10004;</span>
+            <span id="validationText2">Data pembanding siap dievaluasi.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Ranking Table & Chart -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">
+          <span>3. Hasil Evaluasi &amp; Peringkat Persamaan (Berdasarkan SSE Terkecil)</span>
+          <span id="bestEqSummary" style="font-size:0.86rem; color:var(--navy); font-weight:700;"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>Label Persamaan</th>
+                <th>Model (\(\hat{y} = a + bx\))</th>
+                <th>SSE</th>
+                <th>MSE</th>
+                <th>RMSE</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonResultBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">4. Grafik Perbandingan Garis Kandidat vs Data Aktual</div>
+          <div class="chart-container">
+            <canvas id="comparisonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-lilac">
+          <div class="card-title">5. Rincian Nilai Prediksi \(\hat{y}\), Residual &amp; Squared Error</div>
+          <div id="eqDetailBreakdown" style="max-height:360px; overflow-y:auto; font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         MEET THE DEVELOPERS
+    =========================================================== -->
+    <section id="developersSection" class="dev-section">
+      <h2>Meet The Developers</h2>
+      <p class="dev-desc">
+        "LUMORA dikembangkan sebagai media pembelajaran interaktif untuk membantu siswa memahami konsep regresi linear melalui perhitungan otomatis, visualisasi data, dan analisis statistik. Website ini dirancang untuk menghubungkan teori matematika dengan penerapan nyata dalam pengolahan data."
+      </p>
+      <div class="grid-6">
+        <div class="dev-card">
+          <div class="dev-avatar">AK</div>
+          <div class="dev-name">ALIF KUSHARYADI</div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar">CM</div>
+          <div class="dev-name">CHARISSA MAHARANI PUTRI</div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar">DH</div>
+          <div class="dev-name">DESITA HANUM SEKARSARI</div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar">HR</div>
+          <div class="dev-name">HAFUZA RAFI BAHALWAN PRAHARA</div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar">MR</div>
+          <div class="dev-name">MUHAMMAD RIZKI ANUGRAH</div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-avatar">NA</div>
+          <div class="dev-name">NATHANIEL ALTAMIS GHAISAN</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ============================================================
+    // STATE & STORAGE KEYS
+    // ============================================================
+    const STORAGE_KEYS = {
+      mode1Data: 'lumora_mode1_data_v1',
+      mode2Data: 'lumora_mode2_data_v1',
+      mode2Eqs: 'lumora_mode2_eqs_v1',
+      history: 'lumora_analysis_history_v1',
+      activeMode: 'lumora_active_mode_v1'
+    };
+
+    const DEFAULT_DATA_1 = [
+      { x: 1, y: 3.2 },
+      { x: 2, y: 5.1 },
+      { x: 3, y: 6.8 },
+      { x: 4, y: 9.0 },
+      { x: 5, y: 11.2 },
+      { x: 6, y: 12.9 }
+    ];
+
+    const DEFAULT_EQS_2 = [
+      { id: 'eq-a', name: 'Persamaan A', a: 2.5, b: 1.2 },
+      { id: 'eq-b', name: 'Persamaan B', a: 3.0, b: 1.1 },
+      { id: 'eq-c', name: 'Persamaan C', a: 1.8, b: 1.35 }
+    ];
+
+    let dataMode1 = loadState(STORAGE_KEYS.mode1Data, DEFAULT_DATA_1);
+    let dataMode2 = loadState(STORAGE_KEYS.mode2Data, DEFAULT_DATA_1);
+    let eqsMode2 = loadState(STORAGE_KEYS.mode2Eqs, DEFAULT_EQS_2);
+    let historyList = loadState(STORAGE_KEYS.history, []);
+
+    let regChart = null;
+    let compChart = null;
+    let lastMode1Result = null;
+    let lastMode2Result = null;
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return structuredClone(fallback);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveState(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('LocalStorage warning:', e);
+      }
+    }
+
+    // ============================================================
+    // FORMATTING & MATH HELPERS (FULL PRECISION INTERNALLY)
+    // ============================================================
+    function fmt2(num) {
+      if (!Number.isFinite(num)) return '—';
+      const clean = Math.abs(num) < 1e-12 ? 0 : num;
+      return clean.toFixed(2);
+    }
+
+    function fmtNum(num, digits = 2) {
+      if (!Number.isFinite(num)) return '—';
+      const clean = Math.abs(num) < 1e-12 ? 0 : num;
+      return clean.toFixed(digits);
+    }
+
+    function formatSignedLinear(a, b) {
+      const aStr = fmt2(a);
+      const bAbs = Math.abs(b);
+      const bStr = fmt2(bAbs);
+      const sign = b < -1e-12 ? '−' : '+';
+      return `ŷ = ${aStr} ${sign} ${bStr}x`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      banner.className = `toast-banner show ${type}`;
+      text.textContent = msg;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.remove('show');
+      }, 3600);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.remove('show');
+    }
+
+    function renderMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ============================================================
+    // MODE SWITCHING
+    // ============================================================
+    function switchMode(mode) {
+      const isM1 = mode === 'mode1';
+      document.getElementById('tabMode1').classList.toggle('active', isM1);
+      document.getElementById('tabMode2').classList.toggle('active', !isM1);
+      document.getElementById('mode1Section').classList.toggle('active', isM1);
+      document.getElementById('mode2Section').classList.toggle('active', !isM1);
+      localStorage.setItem(STORAGE_KEYS.activeMode, mode);
+      if (!isM1) {
+        renderEqTable();
+        renderDataTable2();
+        compareEquations(false);
+      } else {
+        calculateMode1(false);
+      }
+      renderMath();
+    }
+
+    // ============================================================
+    // VALIDATION & CORE OLS REGRESSION ENGINE
+    // ============================================================
+    function validatePairs(pairs) {
+      const errors = [];
+      const cleanPairs = [];
+
+      for (let i = 0; i < pairs.length; i++) {
+        const rawX = pairs[i].x;
+        const rawY = pairs[i].y;
+
+        if (rawX === '' || rawX === null || rawX === undefined || rawY === '' || rawY === null || rawY === undefined) {
+          errors.push(`Baris ${i + 1}: Nilai X atau Y tidak boleh kosong.`);
+          continue;
+        }
+
+        const numX = typeof rawX === 'number' ? rawX : Number(String(rawX).trim().replace(',', '.'));
+        const numY = typeof rawY === 'number' ? rawY : Number(String(rawY).trim().replace(',', '.'));
+
+        if (!Number.isFinite(numX) || !Number.isFinite(numY)) {
+          errors.push(`Baris ${i + 1}: Data X dan Y harus berupa angka valid.`);
+          continue;
+        }
+
+        cleanPairs.push({ x: numX, y: numY, rowIndex: i + 1 });
+      }
+
+      if (cleanPairs.length < 3) {
+        errors.push(`Minimal diperlukan 3 pasang data valid (saat ini: ${cleanPairs.length}).`);
+      }
+
+      if (cleanPairs.length >= 2) {
+        const firstX = cleanPairs[0].x;
+        const allSameX = cleanPairs.every((p) => Math.abs(p.x - firstX) < 1e-12);
+        if (allSameX) {
+          errors.push('Nilai variabel X tidak boleh semuanya sama (varians X = 0 menyebabkan pembagian nol pada gradien b).');
+        }
+      }
+
+      return {
+        valid: errors.length === 0,
+        errors,
+        points: cleanPairs
+      };
+    }
+
+    function computeRegression(points) {
+      const n = points.length;
+      let sumX = 0;
+      let sumY = 0;
+      let sumX2 = 0;
+      let sumY2 = 0;
+      let sumXY = 0;
+
+      for (const p of points) {
+        sumX += p.x;
+        sumY += p.y;
+        sumX2 += p.x * p.x;
+        sumY2 += p.y * p.y;
+        sumXY += p.x * p.y;
+      }
+
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+
+      const sxx = n * sumX2 - sumX * sumX;
+      const syy = n * sumY2 - sumY * sumY;
+      const sxy = n * sumXY - sumX * sumY;
+
+      const b = sxy / sxx;
+      const a = meanY - b * meanX;
+
+      let sse = 0;
+      const rows = points.map((p) => {
+        const yHat = a + b * p.x;
+        const residual = p.y - yHat;
+        const sqRes = residual * residual;
+        sse += sqRes;
+        return {
+          rowIndex: p.rowIndex,
+          x: p.x,
+          y: p.y,
+          yHat,
+          residual,
+          sqRes
+        };
+      });
+
+      const denomR = Math.sqrt(Math.max(0, sxx * syy));
+      const r = denomR === 0 ? 0 : Math.max(-1, Math.min(1, sxy / denomR));
+      const r2 = r * r;
+      const kdPct = r2 * 100;
+      const unexplainedPct = 100 - kdPct;
+
+      return {
+        n,
+        sumX,
+        sumY,
+        sumX2,
+        sumY2,
+        sumXY,
+        meanX,
+        meanY,
+        b,
+        a,
+        sse,
+        r,
+        r2,
+        kdPct,
+        unexplainedPct,
+        rows
+      };
+    }
+
+    function getCorrelationCategory(r) {
+      const absR = Math.abs(r);
+      let strength = 'Sangat Lemah';
+      if (absR >= 0.8) strength = 'Sangat Kuat';
+      else if (absR >= 0.6) strength = 'Kuat';
+      else if (absR >= 0.4) strength = 'Sedang';
+      else if (absR >= 0.2) strength = 'Lemah';
+
+      if (Math.abs(r) < 1e-12) {
+        return { label: 'Tidak Ada / Sangat Lemah (r ≈ 0)', strength: 'Sangat Lemah', direction: 'tidak memiliki arah linear yang jelas' };
+      }
+      const direction = r > 0 ? 'Positif' : 'Negatif';
+      return {
+        label: `${strength} (${direction})`,
+        strength,
+        direction
+      };
+    }
+
+    // ============================================================
+    // MODE 1 TABLE & UI RENDERING
+    // ============================================================
+    function renderDataTable1() {
+      const tbody = document.getElementById('dataTableBody1');
+      tbody.innerHTML = '';
+      dataMode1.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${idx + 1}</strong></td>
+          <td><input class="num-input" type="text" value="${row.x}" aria-label="X baris ${idx + 1}" oninput="onEditMode1(${idx}, 'x', this.value)" /></td>
+          <td><input class="num-input" type="text" value="${row.y}" aria-label="Y baris ${idx + 1}" oninput="onEditMode1(${idx}, 'y', this.value)" /></td>
+          <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteRowMode1(${idx})" title="Hapus baris ${idx + 1}">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function onEditMode1(index, field, val) {
+      dataMode1[index][field] = val;
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      calculateMode1(false);
+    }
+
+    function addRowMode1() {
+      const lastX = dataMode1.length ? Number(dataMode1[dataMode1.length - 1].x) : 0;
+      const nextX = Number.isFinite(lastX) ? lastX + 1 : dataMode1.length + 1;
+      dataMode1.push({ x: nextX, y: '' });
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      renderDataTable1();
+      calculateMode1(false);
+    }
+
+    function deleteRowMode1(index) {
+      if (dataMode1.length <= 1) {
+        showToast('Minimal harus ada 1 baris pada tabel input.', 'error');
+        return;
+      }
+      dataMode1.splice(index, 1);
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      renderDataTable1();
+      calculateMode1(false);
+    }
+
+    function resetMode1() {
+      dataMode1 = structuredClone(DEFAULT_DATA_1);
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      renderDataTable1();
+      calculateMode1(false);
+      showToast('Data Mode 1 telah direset ke dataset awal dan disimpan ke LocalStorage.', 'success');
+    }
+
+    function loadPreset1(type) {
+      if (type === 'positive') {
+        dataMode1 = [
+          { x: 2, y: 10 },
+          { x: 4, y: 18 },
+          { x: 6, y: 27 },
+          { x: 8, y: 35 },
+          { x: 10, y: 44 }
+        ];
+      } else if (type === 'negative') {
+        dataMode1 = [
+          { x: 1, y: 42 },
+          { x: 3, y: 35 },
+          { x: 5, y: 29 },
+          { x: 7, y: 21 },
+          { x: 9, y: 14 }
+        ];
+      } else if (type === 'weak') {
+        dataMode1 = [
+          { x: 1, y: 12 },
+          { x: 2, y: 8 },
+          { x: 3, y: 14 },
+          { x: 4, y: 9 },
+          { x: 5, y: 13 },
+          { x: 6, y: 10 }
+        ];
+      } else if (type === 'constX') {
+        dataMode1 = [
+          { x: 5, y: 10 },
+          { x: 5, y: 15 },
+          { x: 5, y: 20 },
+          { x: 5, y: 25 }
+        ];
+      } else if (type === 'constY') {
+        dataMode1 = [
+          { x: 1, y: 8 },
+          { x: 2, y: 8 },
+          { x: 3, y: 8 },
+          { x: 4, y: 8 },
+          { x: 5, y: 8 }
+        ];
+      }
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      renderDataTable1();
+      calculateMode1(false);
+      showToast(`Dataset uji "${type}" dimuat.`, 'success');
+    }
+
+    function calculateMode1(notify) {
+      const check = validatePairs(dataMode1);
+      const box = document.getElementById('validationBox1');
+      const txt = document.getElementById('validationText1');
+
+      if (!check.valid) {
+        box.className = 'validation-box invalid';
+        txt.innerHTML = `<strong>Perhatian:</strong> ${check.errors.join(' ')}`;
+        lastMode1Result = null;
+        if (notify) showToast(check.errors[0], 'error');
+        return;
+      }
+
+      box.className = 'validation-box valid';
+      txt.textContent = `Valid (${check.points.length} pasang data). Seluruh perhitungan diperbarui secara otomatis.`;
+
+      const res = computeRegression(check.points);
+      lastMode1Result = res;
+
+      // Descriptive stats table
+      const descBody = document.getElementById('descStatsBody');
+      descBody.innerHTML = `
+        <tr><td>Jumlah data</td><td><strong>n</strong></td><td><strong>${res.n}</strong></td></tr>
+        <tr><td>Rata-rata X</td><td><strong>X̄</strong></td><td>${fmt2(res.meanX)}</td></tr>
+        <tr><td>Rata-rata Y</td><td><strong>Ȳ</strong></td><td>${fmt2(res.meanY)}</td></tr>
+        <tr><td>Jumlah X</td><td><strong>ΣX</strong></td><td>${fmt2(res.sumX)}</td></tr>
+        <tr><td>Jumlah Y</td><td><strong>ΣY</strong></td><td>${fmt2(res.sumY)}</td></tr>
+        <tr><td>Jumlah X²</td><td><strong>ΣX²</strong></td><td>${fmt2(res.sumX2)}</td></tr>
+        <tr><td>Jumlah Y²</td><td><strong>ΣY²</strong></td><td>${fmt2(res.sumY2)}</td></tr>
+        <tr><td>Jumlah XY</td><td><strong>ΣXY</strong></td><td>${fmt2(res.sumXY)}</td></tr>
+      `;
+
+      // OLS cards
+      const eqText = formatSignedLinear(res.a, res.b);
+      document.getElementById('olsAVal').textContent = fmt2(res.a);
+      document.getElementById('olsBVal').textContent = fmt2(res.b);
+      document.getElementById('olsEqVal').textContent = eqText;
+      document.getElementById('olsSseVal').textContent = fmt2(res.sse);
+      document.getElementById('chartEqBadge').textContent = eqText;
+
+      // Residual table
+      const resBody = document.getElementById('residualTableBody');
+      resBody.innerHTML = res.rows
+        .map(
+          (r) => `
+          <tr>
+            <td>${r.rowIndex}</td>
+            <td>${fmt2(r.x)}</td>
+            <td>${fmt2(r.y)}</td>
+            <td>${fmt2(r.yHat)}</td>
+            <td>${fmt2(r.residual)}</td>
+            <td>${fmt2(r.sqRes)}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      // Correlation & Determination
+      const cat = getCorrelationCategory(res.r);
+      document.getElementById('corrRVal').textContent = fmt2(res.r);
+      document.getElementById('corrCatVal').textContent = cat.label;
+      document.getElementById('corrConclusion').textContent =
+        `Nilai koefisien korelasi Pearson r = ${fmt2(res.r)} menunjukkan hubungan linear ${cat.direction.toLowerCase()} dengan kategori kekuatan ${cat.strength.toLowerCase()} berdasarkan pedoman interpretasi.`;
+
+      document.getElementById('r2Val').textContent = fmt2(res.r2);
+      document.getElementById('kdPctVal').textContent = `${fmt2(res.kdPct)}%`;
+      document.getElementById('unexplainedPctVal').textContent = `${fmt2(res.unexplainedPct)}%`;
+      document.getElementById('detExplanation').textContent =
+        `Sebesar ${fmt2(res.kdPct)}% variasi nilai Y dapat dijelaskan oleh hubungan linear dengan X melalui model regresi, sedangkan sisanya sebesar ${fmt2(res.unexplainedPct)}% dipengaruhi oleh faktor lain di luar model atau variasi acak.`;
+
+      // Automated Student-Friendly Interpretation
+      const slopeDesc =
+        Math.abs(res.b) < 1e-12
+          ? 'tidak mengalami perubahan rata-rata ketika X bertambah 1 satuan'
+          : res.b > 0
+          ? `meningkat rata-rata sebesar ${fmt2(Math.abs(res.b))} satuan untuk setiap kenaikan 1 satuan X`
+          : `menurun rata-rata sebesar ${fmt2(Math.abs(res.b))} satuan untuk setiap kenaikan 1 satuan X`;
+
+      const predSampleX = res.meanX;
+      const predSampleY = res.a + res.b * predSampleX;
+
+      const interpList = document.getElementById('interpretationList');
+      interpList.innerHTML = `
+        <li class="interp-item"><strong>Arah Hubungan X dan Y:</strong> Berdasarkan nilai gradien b = ${fmt2(res.b)} dan korelasi r = ${fmt2(res.r)}, hubungan linear variabel X dan Y bersifat ${res.b > 1e-12 ? 'searah (positif)' : res.b < -1e-12 ? 'berlawanan arah (negatif)' : 'mendatar (nol)'}.</li>
+        <li class="interp-item"><strong>Makna Konstanta (a = ${fmt2(res.a)}):</strong> Nilai perkiraan Y ketika X = 0 adalah ${fmt2(res.a)} (perhatikan apakah nilai X = 0 masuk akal secara kontekstual pada data Anda).</li>
+        <li class="interp-item"><strong>Makna Koefisien Regresi (b = ${fmt2(res.b)}):</strong> Nilai Y ${slopeDesc}.</li>
+        <li class="interp-item"><strong>Kekuatan Hubungan Korelasi (r = ${fmt2(res.r)}):</strong> Kekuatan hubungan linear berada pada kategori <strong>${cat.strength}</strong> (${cat.direction}) menurut pedoman umum interpretasi korelasi.</li>
+        <li class="interp-item"><strong>Besarnya Koefisien Determinasi (R² = ${fmt2(res.r2)}, KD = ${fmt2(res.kdPct)}%):</strong> Model menjelaskan ${fmt2(res.kdPct)}% keragaman data Y, dengan SSE sebesar ${fmt2(res.sse)} dan ${fmt2(res.unexplainedPct)}% variasi yang belum dijelaskan model.</li>
+        <li class="interp-item"><strong>Kemampuan Model Melakukan Prediksi:</strong> Model ${eqText} cukup layak dipakai untuk memprediksi pada rentang X yang teramati (misalnya saat X = ${fmt2(predSampleX)}, prediksi ŷ = ${fmt2(predSampleY)}), namun sebaiknya dihindari untuk ekstrapolasi jauh di luar data.</li>
+        <li class="interp-item"><strong>Kesimpulan Model Regresi:</strong> Persamaan ${eqText} merangkum pola garis lurus terbaik menurut metode kuadrat terkecil untuk ${res.n} pasangan data ini, tanpa serta-merta menyatakan hubungan sebab-akibat.</li>
+      `;
+
+      updateRegressionChart(res, eqText);
+
+      if (notify) {
+        showToast(`Regresi selesai dihitung: ${eqText} (r = ${fmt2(res.r)}, R² = ${fmt2(res.r2)}).`, 'success');
+      }
+    }
+
+    // ============================================================
+    // CHART.JS — BEST-FIT LINE + RESIDUAL SEGMENTS
+    // ============================================================
+    function updateRegressionChart(res, eqText) {
+      const ctx = document.getElementById('regressionChart').getContext('2d');
+      const xs = res.rows.map((r) => r.x);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const pad = (maxX - minX) * 0.1 || 1;
+      const xStart = minX - pad;
+      const xEnd = maxX + pad;
+
+      const linePoints = [
+        { x: xStart, y: res.a + res.b * xStart },
+        { x: xEnd, y: res.a + res.b * xEnd }
+      ];
+
+      const actualPoints = res.rows.map((r) => ({ x: r.x, y: r.y }));
+      const predPoints = res.rows.map((r) => ({ x: r.x, y: r.yHat }));
+
+      const residualPlugin = {
+        id: 'residualLinesPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx: c, scales: { x: xScale, y: yScale } } = chart;
+          c.save();
+          c.strokeStyle = '#6679B0';
+          c.lineWidth = 1.6;
+          c.setLineDash([4, 4]);
+          for (const row of res.rows) {
+            const px = xScale.getPixelForValue(row.x);
+            const pyActual = yScale.getPixelForValue(row.y);
+            const pyPred = yScale.getPixelForValue(row.yHat);
+            c.beginPath();
+            c.moveTo(px, pyActual);
+            c.lineTo(px, pyPred);
+            c.stroke();
+          }
+          c.restore();
+        }
+      };
+
+      if (regChart) regChart.destroy();
+      regChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Data Aktual Y (Titik)',
+              data: actualPoints,
+              backgroundColor: '#252B50',
+              borderColor: '#252B50',
+              pointRadius: 6,
+              pointHoverRadius: 8
+            },
+            {
+              label: `Garis Regresi (${eqText})`,
+              data: linePoints,
+              type: 'line',
+              borderColor: '#8798C7',
+              backgroundColor: '#8798C7',
+              borderWidth: 3,
+              pointRadius: 0,
+              fill: false,
+              tension: 0
+            },
+            {
+              label: 'Prediksi ŷ pada X',
+              data: predPoints,
+              backgroundColor: '#DCD5F5',
+              borderColor: '#6679B0',
+              borderWidth: 2,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 280 },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#252B50', font: { weight: '600' } }
+            },
+            tooltip: {
+              callbacks: {
+                label(item) {
+                  return `${item.dataset.label}: (${fmt2(item.parsed.x)}, ${fmt2(item.parsed.y)})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              title: { display: true, text: 'Variabel Bebas (X)', color: '#252B50', font: { weight: '700' } },
+              grid: { color: '#E5E6EF' },
+              ticks: { color: '#252B50' }
+            },
+            y: {
+              title: { display: true, text: 'Variabel Terikat (Y)', color: '#252B50', font: { weight: '700' } },
+              grid: { color: '#E5E6EF' },
+              ticks: { color: '#252B50' }
+            }
+          }
+        },
+        plugins: [residualPlugin]
+      });
+    }
+
+    // ============================================================
+    // MODE 2 — EQUATION COMPARISON ENGINE
+    // ============================================================
+    function renderEqTable() {
+      const tbody = document.getElementById('eqTableBody');
+      tbody.innerHTML = '';
+      eqsMode2.forEach((eq, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input class="text-input" type="text" value="${escapeAttr(eq.name)}" oninput="onEditEq(${idx}, 'name', this.value)" /></td>
+          <td><input class="num-input" type="text" value="${eq.a}" oninput="onEditEq(${idx}, 'a', this.value)" /></td>
+          <td><input class="num-input" type="text" value="${eq.b}" oninput="onEditEq(${idx}, 'b', this.value)" /></td>
+          <td style="font-family:'JetBrains Mono',monospace; font-size:0.82rem;">${formatSignedLinear(Number(eq.a) || 0, Number(eq.b) || 0)}</td>
+          <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteEq(${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/"/g, '&quot;');
+    }
+
+    function onEditEq(idx, field, val) {
+      eqsMode2[idx][field] = val;
+      saveState(STORAGE_KEYS.mode2Eqs, eqsMode2);
+      renderEqTable();
+      compareEquations(false);
+    }
+
+    function addEquationRow() {
+      const n = eqsMode2.length + 1;
+      const letter = String.fromCharCode(64 + ((n - 1) % 26) + 1);
+      eqsMode2.push({
+        id: `eq-${Date.now()}-${n}`,
+        name: `Persamaan ${letter}${n > 26 ? n : ''}`,
+        a: 1.0,
+        b: 1.0
+      });
+      saveState(STORAGE_KEYS.mode2Eqs, eqsMode2);
+      renderEqTable();
+      compareEquations(false);
+    }
+
+    function deleteEq(idx) {
+      if (eqsMode2.length <= 1) {
+        showToast('Minimal harus ada 1 persamaan kandidat.', 'error');
+        return;
+      }
+      eqsMode2.splice(idx, 1);
+      saveState(STORAGE_KEYS.mode2Eqs, eqsMode2);
+      renderEqTable();
+      compareEquations(false);
+    }
+
+    function renderDataTable2() {
+      const tbody = document.getElementById('dataTableBody2');
+      tbody.innerHTML = '';
+      if (dataMode2.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Seluruh data pembanding kosong. Klik "+ Tambah Data" atau "Salin Data dari Mode 1".</td></tr>';
+        return;
+      }
+      dataMode2.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${idx + 1}</strong></td>
+          <td><input class="num-input" type="text" value="${row.x}" oninput="onEditMode2(${idx}, 'x', this.value)" /></td>
+          <td><input class="num-input" type="text" value="${row.y}" oninput="onEditMode2(${idx}, 'y', this.value)" /></td>
+          <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteRowMode2(${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function onEditMode2(idx, field, val) {
+      dataMode2[idx][field] = val;
+      saveState(STORAGE_KEYS.mode2Data, dataMode2);
+      compareEquations(false);
+    }
+
+    function addRowMode2() {
+      dataMode2.push({ x: dataMode2.length + 1, y: '' });
+      saveState(STORAGE_KEYS.mode2Data, dataMode2);
+      renderDataTable2();
+      compareEquations(false);
+    }
+
+    function deleteRowMode2(idx) {
+      dataMode2.splice(idx, 1);
+      saveState(STORAGE_KEYS.mode2Data, dataMode2);
+      renderDataTable2();
+      compareEquations(false);
+    }
+
+    function clearMode2Data() {
+      dataMode2 = [];
+      saveState(STORAGE_KEYS.mode2Data, dataMode2);
+      renderDataTable2();
+      compareEquations(false);
+      showToast('Seluruh data pembanding di Mode 2 telah dihapus.', 'info');
+    }
+
+    function syncFromMode1() {
+      dataMode2 = structuredClone(dataMode1);
+      saveState(STORAGE_KEYS.mode2Data, dataMode2);
+      renderDataTable2();
+      compareEquations(true);
+      showToast('Data disalin dari Mode 1 ke Mode 2.', 'success');
+    }
+
+    function compareEquations(notify) {
+      const box = document.getElementById('validationBox2');
+      const txt = document.getElementById('validationText2');
+      const resultBody = document.getElementById('comparisonResultBody');
+      const breakdownEl = document.getElementById('eqDetailBreakdown');
+      const summaryEl = document.getElementById('bestEqSummary');
+
+      const validPairs = [];
+      for (let i = 0; i < dataMode2.length; i++) {
+        const xVal = Number(String(dataMode2[i].x ?? '').trim().replace(',', '.'));
+        const yVal = Number(String(dataMode2[i].y ?? '').trim().replace(',', '.'));
+        if (dataMode2[i].x !== '' && dataMode2[i].y !== '' && Number.isFinite(xVal) && Number.isFinite(yVal)) {
+          validPairs.push({ idx: i + 1, x: xVal, y: yVal });
+        }
+      }
+
+      const validEqs = [];
+      for (let i = 0; i < eqsMode2.length; i++) {
+        const aVal = Number(String(eqsMode2[i].a ?? '').trim().replace(',', '.'));
+        const bVal = Number(String(eqsMode2[i].b ?? '').trim().replace(',', '.'));
+        if (Number.isFinite(aVal) && Number.isFinite(bVal)) {
+          validEqs.push({
+            name: (eqsMode2[i].name || `Persamaan ${i + 1}`).trim(),
+            a: aVal,
+            b: bVal
+          });
+        }
+      }
+
+      if (validPairs.length < 1 || validEqs.length < 1) {
+        box.className = 'validation-box invalid';
+        txt.textContent = 'Masukkan minimal 1 pasangan data (X, Y) angka valid dan minimal 1 persamaan kandidat (a, b) angka valid.';
+        resultBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Menunggu data &amp; persamaan valid.</td></tr>';
+        breakdownEl.innerHTML = '';
+        summaryEl.textContent = '';
+        if (notify) showToast('Lengkapi data pembanding dan persamaan terlebih dahulu.', 'error');
+        return;
+      }
+
+      box.className = 'validation-box valid';
+      txt.textContent = `Mengevaluasi ${validEqs.length} persamaan terhadap ${validPairs.length} data valid.`;
+
+      const evaluated = validEqs.map((eq) => {
+        let sse = 0;
+        const pointDetails = validPairs.map((p) => {
+          const yHat = eq.a + eq.b * p.x;
+          const res = p.y - yHat;
+          const sqErr = res * res;
+          sse += sqErr;
+          return { idx: p.idx, x: p.x, y: p.y, yHat, res, sqErr };
+        });
+        const mse = sse / validPairs.length;
+        const rmse = Math.sqrt(mse);
+        return { ...eq, sse, mse, rmse, pointDetails };
+      });
+
+      evaluated.sort((a, b) => a.sse - b.sse);
+      const minSse = evaluated[0].sse;
+      const tol = 1e-9;
+      const tiedBest = evaluated.filter((item) => Math.abs(item.sse - minSse) <= tol);
+      const isTie = tiedBest.length > 1;
+
+      // Assign ranks (ties share rank)
+      let currentRank = 1;
+      for (let i = 0; i < evaluated.length; i++) {
+        if (i > 0 && Math.abs(evaluated[i].sse - evaluated[i - 1].sse) > tol) {
+          currentRank = i + 1;
+        }
+        evaluated[i].rank = currentRank;
+      }
+
+      lastMode2Result = { evaluated, validPairs, isTie, tiedBest };
+
+      if (isTie) {
+        const names = tiedBest.map((t) => t.name).join(' & ');
+        summaryEl.innerHTML = `Hasil Seri (Tie) pada SSE = ${fmt2(minSse)} (${names}) <span class="badge-tie">SERI</span>`;
+      } else {
+        summaryEl.innerHTML = `Terbaik: ${evaluated[0].name} (SSE = ${fmt2(minSse)}) <span class="badge-best">SSE TERKECIL</span>`;
+      }
+
+      resultBody.innerHTML = evaluated
+        .map((item) => {
+          const isBestGroup = Math.abs(item.sse - minSse) <= tol;
+          const badge = isBestGroup
+            ? isTie
+              ? '<span class="badge-tie">Seri Terbaik</span>'
+              : '<span class="badge-best">Paling Sesuai</span>'
+            : '';
+          return `
+            <tr>
+              <td><strong>#${item.rank}</strong></td>
+              <td><strong>${item.name}</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;">${formatSignedLinear(item.a, item.b)}</td>
+              <td style="font-family:'JetBrains Mono',monospace;"><strong>${fmt2(item.sse)}</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;">${fmt2(item.mse)}</td>
+              <td style="font-family:'JetBrains Mono',monospace;">${fmt2(item.rmse)}</td>
+              <td>${badge || '<span style="color:var(--text-muted);">Kandidat</span>'}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      breakdownEl.innerHTML = evaluated
+        .map(
+          (item) => `
+          <div style="margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--silver-grey);">
+            <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">${item.name} — ${formatSignedLinear(item.a, item.b)} (SSE = ${fmt2(item.sse)})</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Data</th><th>X</th><th>Y</th><th>ŷ</th><th>Y − ŷ</th><th>(Y − ŷ)²</th></tr>
+                </thead>
+                <tbody>
+                  ${item.pointDetails
+                    .map(
+                      (d) => `
+                    <tr>
+                      <td>${d.idx}</td><td>${fmt2(d.x)}</td><td>${fmt2(d.y)}</td>
+                      <td>${fmt2(d.yHat)}</td><td>${fmt2(d.res)}</td><td>${fmt2(d.sqErr)}</td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      updateComparisonChart(evaluated, validPairs);
+
+      if (notify) {
+        showToast(
+          isTie
+            ? `Perbandingan selesai: hasil seri dengan SSE = ${fmt2(minSse)}.`
+            : `Perbandingan selesai: ${evaluated[0].name} unggul dengan SSE = ${fmt2(minSse)}.`,
+          'success'
+        );
+      }
+    }
+
+    function updateComparisonChart(evaluated, validPairs) {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const xs = validPairs.map((p) => p.x);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const pad = (maxX - minX) * 0.12 || 1;
+      const x1 = minX - pad;
+      const x2 = maxX + pad;
+
+      const palette = ['#8798C7', '#384172', '#9D84E8', '#2A8C6A', '#C46A47'];
+
+      const datasets = [
+        {
+          label: 'Data Aktual (X, Y)',
+          data: validPairs.map((p) => ({ x: p.x, y: p.y })),
+          backgroundColor: '#252B50',
+          borderColor: '#252B50',
+          pointRadius: 6
+        }
+      ];
+
+      evaluated.forEach((eq, i) => {
+        const col = palette[i % palette.length];
+        datasets.push({
+          label: `${eq.name}: ${formatSignedLinear(eq.a, eq.b)}`,
+          data: [
+            { x: x1, y: eq.a + eq.b * x1 },
+            { x: x2, y: eq.a + eq.b * x2 }
+          ],
+          type: 'line',
+          borderColor: col,
+          backgroundColor: col,
+          borderWidth: 2.5,
+          pointRadius: 0,
+          fill: false
+        });
+      });
+
+      if (compChart) compChart.destroy();
+      compChart = new Chart(ctx, {
+        type: 'scatter',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: '#252B50', font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { type: 'linear', title: { display: true, text: 'Variabel X', color: '#252B50' }, grid: { color: '#E5E6EF' } },
+            y: { title: { display: true, text: 'Variabel Y', color: '#252B50' }, grid: { color: '#E5E6EF' } }
+          }
+        }
+      });
+    }
+
+    // ============================================================
+    // CSV IMPORT / EXPORT, HISTORY & PDF
+    // ============================================================
+    function importCSV(event, targetMode) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = String(e.target.result || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const parsed = [];
+        for (let i = 0; i < lines.length; i++) {
+          const parts = lines[i].split(/[;,|\t]/).map((s) => s.trim());
+          if (parts.length < 2) continue;
+          const xNum = Number(parts[0].replace(',', '.'));
+          const yNum = Number(parts[1].replace(',', '.'));
+          // Skip header row if non-numeric
+          if (i === 0 && (!Number.isFinite(xNum) || !Number.isFinite(yNum))) continue;
+          parsed.push({
+            x: Number.isFinite(xNum) ? xNum : parts[0],
+            y: Number.isFinite(yNum) ? yNum : parts[1]
+          });
+        }
+
+        if (parsed.length === 0) {
+          showToast('File CSV tidak memuat pasangan kolom X dan Y yang dapat dibaca.', 'error');
+          event.target.value = '';
+          return;
+        }
+
+        if (targetMode === 'mode1') {
+          dataMode1 = parsed;
+          saveState(STORAGE_KEYS.mode1Data, dataMode1);
+          renderDataTable1();
+          calculateMode1(true);
+        } else {
+          dataMode2 = parsed;
+          saveState(STORAGE_KEYS.mode2Data, dataMode2);
+          renderDataTable2();
+          compareEquations(true);
+        }
+        showToast(`Berhasil mengimpor ${parsed.length} baris dari CSV.`, 'success');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV(targetMode) {
+      const rows = targetMode === 'mode1' ? dataMode1 : dataMode2;
+      const csvLines = ['X,Y', ...rows.map((r) => `${r.x},${r.y}`)];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lumora_${targetMode}_data.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data berhasil diekspor ke berkas CSV.', 'success');
+    }
+
+    function exportPDF() {
+      if (!lastMode1Result) {
+        calculateMode1(false);
+      }
+      if (!lastMode1Result) {
+        showToast('Tidak dapat mengunduh PDF: pastikan data Mode 1 valid.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const res = lastMode1Result;
+      const eqText = formatSignedLinear(res.a, res.b);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.setTextColor(37, 43, 80);
+      doc.text('LUMORA — LINEAR REGRESSION LAB', 40, 50);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text('"Understand the Numbers, Reveal the Patterns."', 40, 66);
+      doc.text(`Tanggal: ${new Date().toLocaleString('id-ID')}`, 40, 82);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text('Ringkasan Hasil Regresi Linear Sederhana', 40, 110);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      const lines = [
+        `Jumlah Data (n): ${res.n}`,
+        `Rata-rata X (X̄): ${fmt2(res.meanX)}   |   Rata-rata Y (Ȳ): ${fmt2(res.meanY)}`,
+        `Konstanta (a): ${fmt2(res.a)}   |   Gradien (b): ${fmt2(res.b)}`,
+        `Persamaan Regresi: ${eqText.replace('ŷ', 'y_hat').replace('−', '-')}`,
+        `Jumlah Kuadrat Residual (SSE): ${fmt2(res.sse)}`,
+        `Koefisien Korelasi Pearson (r): ${fmt2(res.r)} (${getCorrelationCategory(res.r).label})`,
+        `Koefisien Determinasi (R²): ${fmt2(res.r2)} (${fmt2(res.kdPct)}%)`,
+        `Variasi Tidak Dijelaskan Model (100% - KD): ${fmt2(res.unexplainedPct)}%`
+      ];
+
+      let yPos = 132;
+      for (const line of lines) {
+        doc.text(line, 40, yPos);
+        yPos += 18;
+      }
+
+      yPos += 10;
+      doc.setFont('helvetica', 'bold');
+      doc.text('Pasangan Data (X, Y), Prediksi y_hat, dan Residual (Y - y_hat):', 40, yPos);
+      yPos += 18;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+
+      for (const r of res.rows) {
+        if (yPos > 760) {
+          doc.addPage();
+          yPos = 50;
+        }
+        doc.text(
+          `#${r.rowIndex}  X = ${fmt2(r.x)}  |  Y = ${fmt2(r.y)}  |  y_hat = ${fmt2(r.yHat)}  |  Residual = ${fmt2(r.residual)}`,
+          40,
+          yPos
+        );
+        yPos += 15;
+      }
+
+      doc.save('LUMORA_Laporan_Regresi.pdf');
+      showToast('Laporan analisis berhasil diunduh dalam format PDF.', 'success');
+    }
+
+    function saveCurrentToHistory() {
+      if (!lastMode1Result) {
+        calculateMode1(false);
+      }
+      if (!lastMode1Result) {
+        showToast('Data belum valid untuk disimpan ke riwayat.', 'error');
+        return;
+      }
+      const res = lastMode1Result;
+      const entry = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        n: res.n,
+        eq: formatSignedLinear(res.a, res.b),
+        r: fmt2(res.r),
+        r2: fmt2(res.r2),
+        data: structuredClone(dataMode1)
+      };
+      historyList.unshift(entry);
+      if (historyList.length > 12) historyList = historyList.slice(0, 12);
+      saveState(STORAGE_KEYS.history, historyList);
+      renderHistory();
+      showToast('Sesi analisis disimpan ke riwayat LocalStorage.', 'success');
+    }
+
+    function loadHistoryItem(id) {
+      const found = historyList.find((h) => h.id === id);
+      if (!found) return;
+      dataMode1 = structuredClone(found.data);
+      saveState(STORAGE_KEYS.mode1Data, dataMode1);
+      renderDataTable1();
+      calculateMode1(true);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      if (!historyList.length) {
+        container.innerHTML = '<div style="font-size:0.85rem; color:var(--text-muted);">Belum ada riwayat tersimpan. Klik "+ Simpan Sesi Ini" untuk mencatat analisis.</div>';
+        return;
+      }
+      container.innerHTML = historyList
+        .map(
+          (item) => `
+          <div class="history-entry">
+            <div>
+              <strong>${item.eq}</strong> · n = ${item.n} · r = ${item.r} · R² = ${item.r2}
+              <div style="font-size:0.75rem; color:var(--text-muted);">${item.timestamp}</div>
+            </div>
+            <button class="btn btn-sm btn-outline" type="button" onclick="loadHistoryItem(${item.id})">Muat</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDataTable1();
+      renderEqTable();
+      renderDataTable2();
+      renderHistory();
+      calculateMode1(false);
+      compareEquations(false);
+      renderMath();
+
+      const savedMode = localStorage.getItem(STORAGE_KEYS.activeMode);
+      if (savedMode === 'mode2') {
+        switchMode('mode2');
+      }
+    });
+  </script>
+</body>
+</html>
